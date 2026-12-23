@@ -40,9 +40,9 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     df["RSI"] = 100 - (100 / (1 + rs))
 
     # MACD (19, 39, 9) (Momentum)
-    ema12 = close.ewm(span=12, adjust=False).mean()
-    ema26 = close.ewm(span=26, adjust=False).mean()
-    df["MACD"] = ema12 - ema26
+    ema19 = close.ewm(span=19, adjust=False).mean()
+    ema39 = close.ewm(span=39, adjust=False).mean()
+    df["MACD"] = ema19 - ema39
     df["MACD_Signal"] = df["MACD"].ewm(span=9, adjust=False).mean()
 
     # 20 günlük ortalama hacim
@@ -100,11 +100,11 @@ def analyze_stock(df: pd.DataFrame) -> dict:
     macd = float(last["MACD"])
     macd_sig = float(last["MACD_Signal"])
     if macd > macd_sig:
-        score += 19
-        reasons.append("MACD sinyal çizgisinin üzerinde (Kısa vade).")
+        score += 12
+        reasons.append("MACD (19, 39, 9) sinyal çizgisinin üzerinde (pozitif momentum).")
     else:
-        score -= 19
-        reasons.append("MACD sinyal çizgisinin altında (Kısa vade).")
+        score -= 12
+        reasons.append("MACD (19, 39, 9) sinyal çizgisinin altında (negatif momentum).")
 
     # 4. Hacim Kontrolü
     vol = float(last["Volume"])
@@ -112,10 +112,10 @@ def analyze_stock(df: pd.DataFrame) -> dict:
     vol_ratio = vol / vol_avg if vol_avg > 0 else 1.0
     if vol_ratio >= 1.3:
         if change_pct > 0:
-            score += 9
+            score += 6
             reasons.append(f"Hacim ortalamanın {vol_ratio:.1f} katı ve fiyat artıyor (alıcı ilgisi güçlü).")
         elif change_pct < 0:
-            score -= 9
+            score -= 6
             reasons.append(f"Hacim ortalamanın {vol_ratio:.1f} katı ve fiyat düşüyor (satış baskısı güçlü).")
 
     # Skoru 0-100 aralığında sınırla
