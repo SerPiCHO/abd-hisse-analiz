@@ -100,11 +100,11 @@ def analyze_stock(df: pd.DataFrame) -> dict:
     macd = float(last["MACD"])
     macd_sig = float(last["MACD_Signal"])
     if macd > macd_sig:
-        score += 12
-        reasons.append("MACD sinyal çizgisinin üzerinde (pozitif momentum).")
+        score += 19
+        reasons.append("MACD sinyal çizgisinin üzerinde (Kısa vade).")
     else:
-        score -= 12
-        reasons.append("MACD sinyal çizgisinin altında (negatif momentum).")
+        score -= 19
+        reasons.append("MACD sinyal çizgisinin altında (Kısa vade).")
 
     # 4. Hacim Kontrolü
     vol = float(last["Volume"])
@@ -112,10 +112,10 @@ def analyze_stock(df: pd.DataFrame) -> dict:
     vol_ratio = vol / vol_avg if vol_avg > 0 else 1.0
     if vol_ratio >= 1.3:
         if change_pct > 0:
-            score += 6
+            score += 9
             reasons.append(f"Hacim ortalamanın {vol_ratio:.1f} katı ve fiyat artıyor (alıcı ilgisi güçlü).")
         elif change_pct < 0:
-            score -= 6
+            score -= 9
             reasons.append(f"Hacim ortalamanın {vol_ratio:.1f} katı ve fiyat düşüyor (satış baskısı güçlü).")
 
     # Skoru 0-100 aralığında sınırla
